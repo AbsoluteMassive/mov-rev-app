@@ -21,7 +21,7 @@
   padding: 6px 10px;
   text-transform: uppercase;
   transition:
-    transform 0.2s ease,
+    transform 150ms ease-out,
     box-shadow 0.2s ease;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .flc a:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 .fC p {
   margin: 0;

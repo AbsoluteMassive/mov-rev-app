@@ -39,6 +39,9 @@
   width: fit-content;
   padding: 5px;
   background: transparent;
+  /* Its visible top right corner, next to the menu button */
+  transform-origin: 0 0;
+  animation: enter 200ms ease-out;
 }
 
 .linkCs a {
@@ -51,7 +54,7 @@
   text-transform: uppercase;
   white-space: nowrap;
   transition:
-    transform 0.2s ease,
+    transform 150ms ease-out,
     box-shadow 0.2s ease;
 }
 
@@ -66,7 +69,7 @@
 }
 
 .linkCs a:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
 .menuC {
@@ -81,7 +84,7 @@
   font-size: 20px;
   cursor: pointer;
   transition:
-    transform 0.2s ease,
+    transform 150ms ease-out,
     background 0.2s ease;
 }
 
@@ -121,13 +124,13 @@
   pointer-events: none;
   color: #fff;
   font-size: 18px;
-  transition: 0.3s ease;
+  transform-origin: 0 0;
+  transition: transform 0.3s ease;
 }
 
 .inputC input:focus + label,
 .inputC input:valid + label {
-  transform: translateY(-20px);
-  font-size: 14px;
+  transform: translateY(-20px) scale(0.78);
 }
 
 .resultC {
@@ -146,6 +149,9 @@
   background: linear-gradient(307deg, #c19292, #2019d7, #e14414);
   border: 1px solid grey;
   border-radius: 4px;
+  /* Its visible top centre, so it grows without drifting sideways */
+  transform-origin: 0 0;
+  animation: enter 200ms ease-out;
 }
 
 .result {
@@ -214,7 +220,7 @@
   cursor: pointer;
   transition:
     background 0.2s ease,
-    transform 0.2s ease;
+    transform 150ms ease-out;
 }
 
 @media (hover: hover) {
