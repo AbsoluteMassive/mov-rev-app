@@ -8,52 +8,48 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { useState, useEffect, useRef } from "react";
+import noPoster from "../../images/no-poster.svg";
 
 const MovieCard = ({
+  cardId,
   movie,
   watchlist,
   handleBookmark,
   watched,
   handleWatched,
+  review = "",
+  handleSaveReview,
+  handleDeleteReview,
   show,
 }) => {
   const bookmarked = watchlist.some((savedMovie) => savedMovie.id === movie.id);
 
   const watchedMovie = watched.some((savedMovie) => savedMovie.id === movie.id);
 
-  const reviewKey = `movie-review-${movie.id}`;
-  const savedReview = localStorage.getItem(reviewKey);
-
   const [showReview, setShowReview] = useState(false);
-  const [myReview, setMyReview] = useState(savedReview ? savedReview : "");
-  const [hasReview, setHasReview] = useState(savedReview ? true : false);
-  const [isEditing, setIsEditing] = useState(savedReview ? false : true);
+  // null = not editing, so the card shows the shared saved review
+  const [draft, setDraft] = useState(null);
+  const [posterFailed, setPosterFailed] = useState(false);
 
   const cardRef = useRef(null);
+  const hasReview = review !== "";
+  const isEditing = !hasReview || draft !== null;
+  const myReview = draft ?? review;
   const reviewText = myReview.trim();
 
-  const handleImageError = (e) => {
-    e.target.src = "https://via.placeholder.com/500x750?text=No+Image";
-    e.target.alt = "No image available";
-    e.target.onerror = null;
-  };
-
-  const handleSaveReview = () => {
-    if (hasReview && !isEditing) {
-      setIsEditing(true);
+  const handleReviewButton = () => {
+    if (!isEditing) {
+      setDraft(review);
       return;
     }
 
     if (!reviewText) return;
 
-    localStorage.setItem(reviewKey, reviewText);
-
-    setMyReview(reviewText);
-    setHasReview(true);
-    setIsEditing(false);
+    handleSaveReview(movie.id, reviewText);
+    setDraft(null);
   };
 
-  const handleDeleteReview = () => {
+  const handleDeleteButton = () => {
     if (!hasReview) return;
 
     const confirmed = window.confirm(
@@ -62,11 +58,8 @@ const MovieCard = ({
 
     if (!confirmed) return;
 
-    localStorage.removeItem(reviewKey);
-
-    setMyReview("");
-    setHasReview(false);
-    setIsEditing(true);
+    handleDeleteReview(movie.id);
+    setDraft(null);
   };
 
   useEffect(() => {
@@ -86,17 +79,17 @@ const MovieCard = ({
   }, [showReview]);
 
   return (
-    <div className="container" id={movie.id} ref={cardRef}>
+    <div className="container" id={cardId} ref={cardRef}>
       <div className="imageC">
         <img
           loading="lazy"
           src={
-            movie.poster_path
+            movie.poster_path && !posterFailed
               ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-              : "https://via.placeholder.com/500x750?text=No+Image"
+              : noPoster
           }
           alt={movie.title}
-          onError={handleImageError}
+          onError={() => setPosterFailed(true)}
         />
 
         <div className="buttons">
@@ -161,7 +154,7 @@ const MovieCard = ({
           <div className="card-overview">
             {!movie.overview
               ? "No overview available for this movie."
-              : (movie.overview.length > 200
+              : (movie.overview.length > 250
                   ? movie.overview.slice(0, 250) + "..."
                   : movie.overview) +
                 "\n\nClick on the title below for more details."}
@@ -198,7 +191,7 @@ const MovieCard = ({
 
           <textarea
             value={myReview}
-            onChange={(e) => setMyReview(e.target.value)}
+            onChange={(e) => setDraft(e.target.value)}
             placeholder="Write your review..."
             disabled={!isEditing}
           />
@@ -207,7 +200,7 @@ const MovieCard = ({
             <button
               className="left"
               type="button"
-              onClick={handleSaveReview}
+              onClick={handleReviewButton}
               disabled={isEditing && !reviewText}
             >
               {hasReview
@@ -220,7 +213,7 @@ const MovieCard = ({
             <button
               className="right"
               type="button"
-              onClick={handleDeleteReview}
+              onClick={handleDeleteButton}
               disabled={!hasReview}
             >
               Delete

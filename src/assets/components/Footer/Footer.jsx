@@ -17,7 +17,13 @@ const Footer = ({ children }) => {
           />
         </a>{" "}
       </div>
-      <p>© 2026 All rights reserved.</p>
+      <div>
+        <p>© 2026 All rights reserved.</p>
+        <p className="tmdbNotice">
+          This product uses the TMDB API but is not endorsed or certified by
+          TMDB.
+        </p>
+      </div>
     </footer>
   );
 };

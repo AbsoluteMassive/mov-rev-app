@@ -3,8 +3,10 @@ import Footer from "./assets/components/Footer/Footer";
 import Navbar from "./assets/components/nav/Navbar";
 import Movies from "./assets/components/Movies/Movies";
 import { useState, useEffect } from "react";
-import Watchlist from "./assets/components/Watchlist/Watchlist";
 import CardView from "./assets/components/CardView/CardView";
+import { fetchMovies } from "./tmdb";
+
+const REVIEW_PREFIX = "movie-review-";
 
 function App() {
   const [movieSearch, setMovieSearch] = useState("");
@@ -15,7 +17,6 @@ function App() {
     top_rated: [],
     upcoming: [],
   });
-  const [allMovies, setAllMovies] = useState([]);
   useEffect(() => {
     getMovies();
   }, []);
@@ -27,37 +28,12 @@ function App() {
     setError(false);
 
     try {
-      const key = "9e9fd6bbd062eaa9108d092b84c115e3";
-      const popularRes = await fetch(
-        `https://api.themoviedb.org/3/movie/popular?api_key=${key}`,
-      );
-      const topRatedRes = await fetch(
-        `https://api.themoviedb.org/3/movie/top_rated?api_key=${key}`,
-      );
-      const upcomingRes = await fetch(
-        `https://api.themoviedb.org/3/movie/upcoming?api_key=${key}`,
-      );
-      if (!upcomingRes.ok || !topRatedRes.ok || !popularRes.ok) {
-        throw new Error("Failed to fetch movies");
-      }
-      const popularData = await popularRes.json();
-      const topRatedData = await topRatedRes.json();
-      const upcomingData = await upcomingRes.json();
-      setMovies({
-        popular: popularData.results,
-        top_rated: topRatedData.results,
-        upcoming: upcomingData.results,
-      });
-      setAllMovies([
-        ...new Map(
-          [
-            ...popularData.results,
-            ...topRatedData.results,
-            ...upcomingData.results,
-          ].map((movie) => [movie.id, movie]),
-        ).values(),
+      const [popular, top_rated, upcoming] = await Promise.all([
+        fetchMovies("/movie/popular"),
+        fetchMovies("/movie/top_rated"),
+        fetchMovies("/movie/upcoming"),
       ]);
-
+      setMovies({ popular, top_rated, upcoming });
       setFetching(false);
     } catch (err) {
       console.error(err);
@@ -104,6 +80,21 @@ function App() {
       prev.filter((savedMovie) => savedMovie.id !== movie.id),
     );
   };
+  const [reviews, setReviews] = useState(() =>
+    Object.fromEntries(
+      Object.entries(localStorage)
+        .filter(([key]) => key.startsWith(REVIEW_PREFIX))
+        .map(([key, text]) => [key.slice(REVIEW_PREFIX.length), text]),
+    ),
+  );
+  const handleSaveReview = (movieId, text) => {
+    localStorage.setItem(REVIEW_PREFIX + movieId, text);
+    setReviews((prev) => ({ ...prev, [movieId]: text }));
+  };
+  const handleDeleteReview = (movieId) => {
+    localStorage.removeItem(REVIEW_PREFIX + movieId);
+    setReviews((prev) => ({ ...prev, [movieId]: undefined }));
+  };
   const [show, setShow] = useState(() => {
     const savedOptions = localStorage.getItem("options");
     return savedOptions
@@ -128,13 +119,26 @@ function App() {
   };
   const [showSearch, setShowSearch] = useState(false);
 
+  // A movie can be in several sections; search links to its first card.
+  const getCardId = (movieId) => {
+    if (fetching) return null;
+    const section = [
+      ["Popular", movies.popular],
+      ["Top_Rated", movies.top_rated],
+      ["Upcoming", movies.upcoming],
+      ["Watchlist", watchlist],
+      ["Watched", watched],
+    ].find(([, list]) => list.some((movie) => movie.id === movieId));
+    return section ? `${section[0]}-${movieId}` : null;
+  };
+
   return (
     <>
       <Navbar
         logoName={"Movie Review"}
         movieSearch={movieSearch}
         setMovieSearch={setMovieSearch}
-        movies={allMovies}
+        getCardId={getCardId}
         watchlist={watchlist}
         handleBookmark={handleBookmark}
         watched={watched}
@@ -166,51 +170,80 @@ function App() {
         {!fetching && !error && (
           <>
             <Movies
+              id="Popular"
               sectionTitle="Popular"
               movies={movies.popular}
               watchlist={watchlist}
               handleBookmark={handleBookmark}
               watched={watched}
               handleWatched={handleWatched}
+              reviews={reviews}
+              handleSaveReview={handleSaveReview}
+              handleDeleteReview={handleDeleteReview}
               show={show}
             />
             <Movies
-              sectionTitle="Top_Rated"
+              id="Top_Rated"
+              sectionTitle="Top Rated"
               movies={movies.top_rated}
               watchlist={watchlist}
               handleBookmark={handleBookmark}
               watched={watched}
               handleWatched={handleWatched}
+              reviews={reviews}
+              handleSaveReview={handleSaveReview}
+              handleDeleteReview={handleDeleteReview}
               show={show}
             />
             <Movies
+              id="Upcoming"
               sectionTitle="Upcoming"
               movies={movies.upcoming}
               watchlist={watchlist}
               handleBookmark={handleBookmark}
               watched={watched}
               handleWatched={handleWatched}
+              reviews={reviews}
+              handleSaveReview={handleSaveReview}
+              handleDeleteReview={handleDeleteReview}
               show={show}
             />
           </>
         )}
         {!fetching && (
           <>
-            <Watchlist
-              movies={watchlist}
-              handleBookmark={handleBookmark}
-              watched={watched}
-              handleWatched={handleWatched}
-              show={show}
-            />
-
             <Movies
-              sectionTitle="Watched"
-              movies={watched}
+              id="Watchlist"
+              sectionTitle="My Watchlist"
+              movies={watchlist}
+              emptyMessage="Your watchlist is empty."
+              defaultSortBy="title"
+              defaultSortOrder="asc"
               watchlist={watchlist}
               handleBookmark={handleBookmark}
               watched={watched}
               handleWatched={handleWatched}
+              reviews={reviews}
+              handleSaveReview={handleSaveReview}
+              handleDeleteReview={handleDeleteReview}
+              show={show}
+            />
+            <Movies
+              id="Watched"
+              sectionTitle="Watched"
+              movies={watched}
+              emptyMessage={
+                <>
+                  You have watched...<strong>NOTHING</strong>, really?
+                </>
+              }
+              watchlist={watchlist}
+              handleBookmark={handleBookmark}
+              watched={watched}
+              handleWatched={handleWatched}
+              reviews={reviews}
+              handleSaveReview={handleSaveReview}
+              handleDeleteReview={handleDeleteReview}
               show={show}
             />
             <CardView

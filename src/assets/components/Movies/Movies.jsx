@@ -10,16 +10,23 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 const Movies = ({
+  id,
   sectionTitle,
   movies,
+  emptyMessage = "No movies available.",
+  defaultSortBy = "rating",
+  defaultSortOrder = "desc",
   watchlist,
   handleBookmark,
   watched,
   handleWatched,
+  reviews,
+  handleSaveReview,
+  handleDeleteReview,
   show,
 }) => {
-  const [sortOrder, setSortOrder] = useState("desc");
-  const [sortBy, setSortBy] = useState("rating");
+  const [sortOrder, setSortOrder] = useState(defaultSortOrder);
+  const [sortBy, setSortBy] = useState(defaultSortBy);
   const sortedMovies = [...movies].sort((a, b) => {
     let comparison = 0;
 
@@ -48,16 +55,9 @@ const Movies = ({
   return (
     <>
       <div className={movies.length === 0 ? "top G" : "top"}>
-        <div className="titleC" id={sectionTitle}>
-          <h2>{sectionTitle.replaceAll("_", " ")}</h2>
-          {movies.length === 0 &&
-            (sectionTitle.toLowerCase() === "watched" ? (
-              <p>
-                You have watched...<strong>NOTHING</strong>, really?
-              </p>
-            ) : (
-              <p>No movies available.</p>
-            ))}
+        <div className="titleC" id={id}>
+          <h2>{sectionTitle}</h2>
+          {movies.length === 0 && <p>{emptyMessage}</p>}
           {movies.length > 0 && (
             <p>
               {movies.length} {movies.length === 1 ? "movie" : "movies"}.
@@ -68,7 +68,7 @@ const Movies = ({
         {movies.length > 0 && (
           <div className="SortC">
             <div>
-              <label htmlFor={`sortBy-for-${sectionTitle}`}>
+              <label htmlFor={`sortBy-for-${id}`}>
                 <FontAwesomeIcon
                   icon={
                     sortBy === "rating"
@@ -81,8 +81,8 @@ const Movies = ({
                 Sort by
               </label>
               <select
-                name={`sortBy-for-${sectionTitle}`}
-                id={`sortBy-for-${sectionTitle}`}
+                name={`sortBy-for-${id}`}
+                id={`sortBy-for-${id}`}
                 className="select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
@@ -94,7 +94,7 @@ const Movies = ({
             </div>
 
             <div>
-              <label htmlFor={`sortOrder-for-${sectionTitle}`}>
+              <label htmlFor={`sortOrder-for-${id}`}>
                 <FontAwesomeIcon
                   icon={
                     sortOrder === "asc"
@@ -105,8 +105,8 @@ const Movies = ({
                 Direction
               </label>
               <select
-                name={`sortOrder-for-${sectionTitle}`}
-                id={`sortOrder-for-${sectionTitle}`}
+                name={`sortOrder-for-${id}`}
+                id={`sortOrder-for-${id}`}
                 className="select"
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value)}
@@ -124,11 +124,15 @@ const Movies = ({
           {sortedMovies.map((movie) => (
             <MovieCard
               key={movie.id}
+              cardId={`${id}-${movie.id}`}
               movie={movie}
               watchlist={watchlist}
               handleBookmark={handleBookmark}
               watched={watched}
               handleWatched={handleWatched}
+              review={reviews[movie.id]}
+              handleSaveReview={handleSaveReview}
+              handleDeleteReview={handleDeleteReview}
               show={show}
             />
           ))}

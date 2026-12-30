@@ -43,6 +43,11 @@
   font-size: 16px;
   color: #fff;
 }
+.fC .tmdbNotice {
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.7;
+}
 .tmdbLogo {
   display: block;
   width: 100px;

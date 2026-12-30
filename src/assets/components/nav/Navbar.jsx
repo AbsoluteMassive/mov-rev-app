@@ -4,8 +4,10 @@ import {
   faXmark,
   faBookmark,
   faEye,
+  faArrowUpRightFromSquare,
 } from "@fortawesome/free-solid-svg-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { searchMovies } from "../../../tmdb";
 import "../nav/navbar.css";
 
 const Navbar = ({
@@ -13,7 +15,7 @@ const Navbar = ({
   logoName,
   movieSearch,
   setMovieSearch,
-  movies,
+  getCardId,
   watchlist,
   handleBookmark,
   watched,
@@ -40,9 +42,32 @@ const Navbar = ({
     setMovieSearch("");
   };
 
-  const filteredMovies = movies.filter((movie) =>
-    movie.title.toLowerCase().includes(movieSearch.trim().toLowerCase()),
-  );
+  const query = movieSearch.trim();
+  const [search, setSearch] = useState({ query: "", movies: [], error: false });
+  const searching = search.query !== query;
+
+  useEffect(() => {
+    if (query.length < 2) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const movies = await searchMovies(query, controller.signal);
+        if (!controller.signal.aborted) {
+          setSearch({ query, movies, error: false });
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error(err);
+        setSearch({ query, movies: [], error: true });
+      }
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
 
   return (
     <nav className="navC">
@@ -61,10 +86,14 @@ const Navbar = ({
 
         <label htmlFor="search">Search</label>
 
-        {showSearch && movieSearch.trim().length >= 2 && (
+        {showSearch && query.length >= 2 && (
           <div className="resultC">
-            {filteredMovies.length > 0 ? (
-              filteredMovies.slice(0, 8).map((movie) => {
+            {searching ? (
+              <p>Searching...</p>
+            ) : search.error ? (
+              <p>Search failed.</p>
+            ) : search.movies.length > 0 ? (
+              search.movies.slice(0, 8).map((movie) => {
                 const bookmarked = watchlist.some(
                   (savedMovie) => savedMovie.id === movie.id,
                 );
@@ -73,11 +102,32 @@ const Navbar = ({
                   (savedMovie) => savedMovie.id === movie.id,
                 );
 
+                const cardId = getCardId(movie.id);
+                const label = movie.release_date
+                  ? `${movie.title} (${movie.release_date.slice(0, 4)})`
+                  : movie.title;
+
                 return (
                   <div className="result" key={movie.id}>
-                    <a href={`#${movie.id}`} onClick={handleResultsClick}>
-                      {movie.title}
-                    </a>
+                    {cardId ? (
+                      <a href={`#${cardId}`} onClick={handleResultsClick}>
+                        {label}
+                      </a>
+                    ) : (
+                      <a
+                        href={`https://www.themoviedb.org/movie/${movie.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${label} (opens TMDB in a new tab)`}
+                        onClick={handleResultsClick}
+                      >
+                        {label}{" "}
+                        <FontAwesomeIcon
+                          icon={faArrowUpRightFromSquare}
+                          size="xs"
+                        />
+                      </a>
+                    )}
 
                     {(show.bookmark || show.watched) && (
                       <div className="btnC">
