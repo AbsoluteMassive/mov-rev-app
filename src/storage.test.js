@@ -63,12 +63,14 @@ test("writes no backup when the data is already clean", () => {
   assert.equal(localStorage.getItem("watchlist-backup"), null);
 });
 
-test("damaged JSON gives a usable value and a backup", (t) => {
+test("damaged data gives a usable value and a backup", (t) => {
   t.mock.method(console, "error", () => {});
   localStorage.setItem("watchlist", "[{");
+  localStorage.setItem("watched", "{}");
   localStorage.setItem("options", "{");
 
   assert.deepEqual(loadSaved("watchlist", cleanMovies), []);
+  assert.deepEqual(loadSaved("watched", cleanMovies), []);
   assert.deepEqual(loadSaved("options", cleanOptions), defaults);
   assert.equal(localStorage.getItem("watchlist-backup"), "[{");
   assert.equal(localStorage.getItem("options-backup"), "{");
