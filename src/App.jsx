@@ -6,58 +6,15 @@ import { useState, useEffect } from "react";
 import CardView from "./assets/components/CardView/CardView";
 import MovieDetails from "./assets/components/MovieDetails/MovieDetails";
 import { fetchMovies } from "./tmdb";
+import {
+  cleanMovies,
+  cleanOptions,
+  loadByPrefix,
+  loadSaved,
+} from "./storage";
 
 const REVIEW_PREFIX = "movie-review-";
 const RATING_PREFIX = "movie-rating-";
-const DEFAULT_OPTIONS = {
-  bookmark: true,
-  watched: true,
-  review: true,
-  rating: true,
-  year: true,
-};
-
-function loadSaved(key, clean) {
-  const saved = localStorage.getItem(key);
-  if (saved === null) return clean();
-
-  let value;
-  try {
-    value = JSON.parse(saved);
-  } catch (err) {
-    console.error(`Saved "${key}" is damaged`, err);
-  }
-  const cleaned = clean(value);
-  if (JSON.stringify(cleaned) !== saved) {
-    localStorage.setItem(`${key}-backup`, saved);
-  }
-  return cleaned;
-}
-
-const isMovie = (movie) =>
-  Number.isInteger(movie?.id) &&
-  typeof movie.title === "string" &&
-  typeof movie.vote_average === "number" &&
-  typeof (movie.release_date ?? "") === "string" &&
-  typeof (movie.overview ?? "") === "string";
-
-const cleanMovies = (value) =>
-  Array.isArray(value) ? value.filter(isMovie) : [];
-
-const cleanOptions = (value) =>
-  Object.fromEntries(
-    Object.entries(DEFAULT_OPTIONS).map(([option, fallback]) => [
-      option,
-      typeof value?.[option] === "boolean" ? value[option] : fallback,
-    ]),
-  );
-
-const loadByPrefix = (prefix) =>
-  Object.fromEntries(
-    Object.entries(localStorage)
-      .filter(([key]) => key.startsWith(prefix))
-      .map(([key, value]) => [key.slice(prefix.length), value]),
-  );
 
 function App() {
   const [movieSearch, setMovieSearch] = useState("");
