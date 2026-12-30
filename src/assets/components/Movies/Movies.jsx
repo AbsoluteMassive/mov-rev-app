@@ -16,17 +16,9 @@ const Movies = ({
   emptyMessage = "No movies available.",
   defaultSortBy = "rating",
   defaultSortOrder = "desc",
-  watchlist,
-  handleBookmark,
-  watched,
-  handleWatched,
   reviews,
-  handleSaveReview,
-  handleDeleteReview,
   ratings,
-  handleRate,
-  openDetails,
-  show,
+  ...cardProps
 }) => {
   const [sortOrder, setSortOrder] = useState(defaultSortOrder);
   const [sortBy, setSortBy] = useState(defaultSortBy);
@@ -126,17 +118,9 @@ const Movies = ({
               key={movie.id}
               cardId={`${id}-${movie.id}`}
               movie={movie}
-              watchlist={watchlist}
-              handleBookmark={handleBookmark}
-              watched={watched}
-              handleWatched={handleWatched}
               review={reviews[movie.id]}
-              handleSaveReview={handleSaveReview}
-              handleDeleteReview={handleDeleteReview}
               myRating={Number(ratings[movie.id]) || 0}
-              handleRate={handleRate}
-              openDetails={openDetails}
-              show={show}
+              {...cardProps}
             />
           ))}
         </section>

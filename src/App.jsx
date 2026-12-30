@@ -127,6 +127,20 @@ function App() {
     return section ? `${section[0]}-${movieId}` : null;
   };
 
+  const cardProps = {
+    watchlist,
+    handleBookmark,
+    watched,
+    handleWatched,
+    reviews,
+    handleSaveReview,
+    handleDeleteReview,
+    ratings,
+    handleRate,
+    openDetails: setSelectedMovie,
+    show,
+  };
+
   return (
     <>
       <Navbar
@@ -169,49 +183,19 @@ function App() {
               id="Popular"
               sectionTitle="Popular"
               movies={movies.popular}
-              watchlist={watchlist}
-              handleBookmark={handleBookmark}
-              watched={watched}
-              handleWatched={handleWatched}
-              reviews={reviews}
-              handleSaveReview={handleSaveReview}
-              handleDeleteReview={handleDeleteReview}
-              ratings={ratings}
-              handleRate={handleRate}
-              openDetails={setSelectedMovie}
-              show={show}
+              {...cardProps}
             />
             <Movies
               id="Top_Rated"
               sectionTitle="Top Rated"
               movies={movies.top_rated}
-              watchlist={watchlist}
-              handleBookmark={handleBookmark}
-              watched={watched}
-              handleWatched={handleWatched}
-              reviews={reviews}
-              handleSaveReview={handleSaveReview}
-              handleDeleteReview={handleDeleteReview}
-              ratings={ratings}
-              handleRate={handleRate}
-              openDetails={setSelectedMovie}
-              show={show}
+              {...cardProps}
             />
             <Movies
               id="Upcoming"
               sectionTitle="Upcoming"
               movies={movies.upcoming}
-              watchlist={watchlist}
-              handleBookmark={handleBookmark}
-              watched={watched}
-              handleWatched={handleWatched}
-              reviews={reviews}
-              handleSaveReview={handleSaveReview}
-              handleDeleteReview={handleDeleteReview}
-              ratings={ratings}
-              handleRate={handleRate}
-              openDetails={setSelectedMovie}
-              show={show}
+              {...cardProps}
             />
           </>
         )}
@@ -224,17 +208,7 @@ function App() {
               emptyMessage="Your watchlist is empty."
               defaultSortBy="title"
               defaultSortOrder="asc"
-              watchlist={watchlist}
-              handleBookmark={handleBookmark}
-              watched={watched}
-              handleWatched={handleWatched}
-              reviews={reviews}
-              handleSaveReview={handleSaveReview}
-              handleDeleteReview={handleDeleteReview}
-              ratings={ratings}
-              handleRate={handleRate}
-              openDetails={setSelectedMovie}
-              show={show}
+              {...cardProps}
             />
             <Movies
               id="Watched"
@@ -245,17 +219,7 @@ function App() {
                   You have watched...<strong>NOTHING</strong>, really?
                 </>
               }
-              watchlist={watchlist}
-              handleBookmark={handleBookmark}
-              watched={watched}
-              handleWatched={handleWatched}
-              reviews={reviews}
-              handleSaveReview={handleSaveReview}
-              handleDeleteReview={handleDeleteReview}
-              ratings={ratings}
-              handleRate={handleRate}
-              openDetails={setSelectedMovie}
-              show={show}
+              {...cardProps}
             />
             <CardView
               show={show}
