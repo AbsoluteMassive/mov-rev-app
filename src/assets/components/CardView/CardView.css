@@ -38,6 +38,13 @@
   font-size: 16px;
   cursor: pointer;
   user-select: none;
+  transition: color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .settingC label:hover {
+    color: #ff8a66;
+  }
 }
 
 .settingC .groupTitle {

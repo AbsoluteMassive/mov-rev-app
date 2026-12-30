@@ -24,6 +24,27 @@ body {
   display: flex;
   flex-direction: column;
 }
+/* Buttons grow on hover and shrink when pressed.
+   Small icon buttons set a stronger --grow and --shrink. */
+button {
+  transition: transform 0.2s ease;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    transform: scale(var(--grow, 1.05));
+  }
+}
+button:active:not(:disabled) {
+  transform: scale(var(--shrink, 0.95));
+}
+/* Keeps the full click area while shrunk, so edge clicks still count */
+button:active:not(:disabled)::after,
+.linkCs a:active::after,
+.flc a:active::after {
+  content: "";
+  position: absolute;
+  inset: -21%;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

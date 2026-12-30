@@ -5,7 +5,6 @@ import {
   faBookmark,
   faEye,
   faPen,
-  faCircleInfo,
 } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import Modal from "../Modal/Modal";
@@ -31,19 +30,21 @@ const MovieCard = ({
   const watchedMovie = watched.some((savedMovie) => savedMovie.id === movie.id);
 
   const [showReview, setShowReview] = useState(false);
-  const [showOverview, setShowOverview] = useState(false);
-  // null = not editing, so the card shows the shared saved review
+  // null = not editing, so the card shows the shared saved review.
+  // base is the review it started from: if another copy of this card saves
+  // a newer one, the old draft no longer applies.
   const [draft, setDraft] = useState(null);
   const [posterFailed, setPosterFailed] = useState(false);
 
   const hasReview = review !== "";
-  const isEditing = !hasReview || draft !== null;
-  const myReview = draft ?? review;
+  const draftText = draft?.base === review ? draft.text : null;
+  const isEditing = !hasReview || draftText !== null;
+  const myReview = draftText ?? review;
   const reviewText = myReview.trim();
 
   const handleReviewButton = () => {
     if (!isEditing) {
-      setDraft(review);
+      setDraft({ base: review, text: review });
       return;
     }
 
@@ -125,18 +126,6 @@ const MovieCard = ({
               />
             </button>
           )}
-
-          {show.overview && (
-            <button
-              className="infoButton"
-              type="button"
-              aria-label="Overview"
-              aria-expanded={showOverview}
-              onClick={() => setShowOverview((prev) => !prev)}
-            >
-              <FontAwesomeIcon className="info" icon={faCircleInfo} />
-            </button>
-          )}
         </div>
 
         {show.rating && (
@@ -149,15 +138,13 @@ const MovieCard = ({
         )}
 
         {show.overview && (
-          <div
-            className={showOverview ? "card-overview open" : "card-overview"}
-          >
+          <div className="card-overview">
             {!movie.overview
               ? "No overview available for this movie."
-              : (movie.overview.length > 250
-                  ? movie.overview.slice(0, 250) + "..."
+              : (movie.overview.length > 180
+                  ? movie.overview.slice(0, 180) + "..."
                   : movie.overview) +
-                "\n\nClick on the title below for more details."}
+                "\n\nClick title for more."}
           </div>
         )}
       </div>
@@ -207,7 +194,7 @@ const MovieCard = ({
 
           <textarea
             value={myReview}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => setDraft({ base: review, text: e.target.value })}
             placeholder="Write your review..."
             disabled={!isEditing}
           />

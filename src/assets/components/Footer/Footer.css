@@ -21,20 +21,20 @@
   padding: 6px 10px;
   text-transform: uppercase;
   transition:
-    transform 0.3s ease-in-out,
-    border-color 0.3s ease-in-out,
-    color 0.3s ease-in-out;
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.flc a:hover {
-  border: 2px solid transparent;
-  border-image: linear-gradient(307deg, #c19292, #2019d7, #e14414) 1;
-  border-color: #e14414;
-  background: linear-gradient(307deg, #c19292, #2019d7, #e14414);
-  background-clip: text;
-  color: transparent;
-  transform: scale(1.05);
+@media (hover: hover) {
+  .flc a:hover {
+    border-color: #fff;
+    background: #fff;
+    color: #2019d7;
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px #00000066;
+  }
 }
+
 .flc a:active {
   transform: scale(0.95);
 }

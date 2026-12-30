@@ -10,11 +10,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.imageC img:hover {
-  transform: scale(1.05);
+  transition: transform 0.4s ease;
 }
 
 .container {
@@ -29,37 +25,30 @@
   background: transparent;
   color: #fff;
   box-shadow: inset 0 0 0.5px 1px #ffffff13;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .card-overview {
   position: absolute;
   inset: 0;
   z-index: 2;
-  padding: 10px 25px 10px 10px;
+  padding: 10px 35px 10px 10px;
   overflow-y: auto;
   scrollbar-width: none;
   user-select: text;
   white-space: pre-line;
   font-size: 12px;
   color: #fff;
-  background: #000000bf;
+  background: linear-gradient(to top, #070707f2, #040329cc);
   opacity: 0;
   visibility: hidden;
+  transform: translateY(12px);
   transition:
     opacity 0.3s ease,
+    transform 0.3s ease,
     visibility 0.3s ease;
-}
-
-.card-overview.open {
-  opacity: 1;
-  visibility: visible;
-}
-
-@media (hover: hover) {
-  .imageC:hover .card-overview {
-    opacity: 1;
-    visibility: visible;
-  }
 }
 
 .rating,
@@ -94,14 +83,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 3px 0;
 }
 
 .bookmarkButton,
 .watchedButton,
-.reviewButton,
-.infoButton {
+.reviewButton {
+  --grow: 1.2;
+  --shrink: 0.85;
+  padding: 8px;
   border: none;
   background: transparent;
   color: #fff;
@@ -111,25 +100,8 @@
 
 .bookmark,
 .pen,
-.info,
 .eye {
-  transition:
-    transform 0.3s ease,
-    color 0.3s ease;
-}
-
-.bookmark:hover,
-.pen:hover,
-.info:hover,
-.eye:hover {
-  transform: scale(1.1);
-}
-
-.bookmark:active,
-.pen:active,
-.info:active,
-.eye:active {
-  transform: scale(1.05);
+  transition: color 0.3s ease;
 }
 
 .active {
@@ -154,7 +126,6 @@
 .card-info h2 {
   margin: 0;
   font-size: 16px;
-  transition: transform 0.3s ease;
 }
 
 .card-info h2 button {
@@ -166,16 +137,9 @@
   font: inherit;
   white-space: pre-line;
   cursor: pointer;
-}
-
-.card-info h2:hover {
-  transform: scale(1.05);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.card-info h2:active {
-  transform: scale(0.95);
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
 }
 
 .card-info span {
@@ -207,17 +171,17 @@
 }
 
 .stars button {
+  --grow: 1.2;
+  --shrink: 0.85;
   padding: 4px;
   border: none;
   background: transparent;
   color: #ffffff4d;
   font-size: 20px;
   cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.stars button:hover {
-  transform: scale(1.15);
+  transition:
+    transform 0.2s ease,
+    color 0.15s ease;
 }
 
 .stars .on {
@@ -264,17 +228,11 @@
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
-  transition: border-color 0.3s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.3s ease;
 }
 
-.right:hover:not(:disabled) {
-  border-color: #e14414;
-  color: #e14414;
-}
-.left:hover:not(:disabled) {
-  border-color: greenyellow;
-  color: greenyellow;
-}
 .reviewActions button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -289,5 +247,69 @@
 @media (max-width: 600px) {
   .reviewPanel {
     height: 360px;
+  }
+}
+
+/* Touch screens keep :hover after a tap, so only use it with a real pointer */
+@media (hover: hover) {
+  .container:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0.5px 1px #e1441499,
+      0 12px 28px #00000080;
+  }
+
+  .imageC:hover img {
+    transform: scale(1.06);
+  }
+
+  .imageC:hover .card-overview {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  /* Bridges the gap left by the lift, or the bottom edge would flicker */
+  .container:hover::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 4px;
+  }
+
+  .card-info h2 button:hover {
+    color: #ff8a66;
+  }
+
+  /* Preview every star up to the hovered one, paler than a saved rating */
+  .stars:hover button {
+    color: #ffe98a;
+  }
+
+  .stars button:hover ~ button {
+    color: #ffffff4d;
+  }
+
+  /* A saved rating stays gold, so a click shows right away */
+  .stars:hover .on {
+    color: gold;
+  }
+
+  .right:hover:not(:disabled) {
+    border-color: #e14414;
+    color: #e14414;
+  }
+
+  .left:hover:not(:disabled) {
+    border-color: greenyellow;
+    color: greenyellow;
+  }
+}
+
+@media (max-width: 400px) {
+  .card-info h2 button {
+    padding: 5px 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
   }
 }

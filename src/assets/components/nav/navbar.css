@@ -51,19 +51,18 @@
   text-transform: uppercase;
   white-space: nowrap;
   transition:
-    transform 0.3s ease-in-out,
-    border-color 0.3s ease-in-out,
-    color 0.3s ease-in-out;
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.linkCs a:hover {
-  border: 2px solid transparent;
-  border-image: linear-gradient(307deg, #c19292, #2019d7, #e14414) 1;
-  border-color: #e14414;
-  background: linear-gradient(307deg, #c19292, #2019d7, #e14414);
-  background-clip: text;
-  color: transparent;
-  transform: scale(1.05);
+@media (hover: hover) {
+  .linkCs a:hover {
+    border-color: #fff;
+    background: #fff;
+    color: #2019d7;
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px #00000066;
+  }
 }
 
 .linkCs a:active {
@@ -77,22 +76,19 @@
   margin: 0;
   border: none;
   border-radius: 50%;
-  overflow: hidden;
   background: transparent;
   color: #fff;
   font-size: 20px;
   cursor: pointer;
   transition:
-    transform 0.3s ease,
-    color 0.3s ease;
+    transform 0.2s ease,
+    background 0.2s ease;
 }
 
-.x:hover {
-  color: #e14414;
-}
-
-.y:hover {
-  background: #ffffff1a;
+@media (hover: hover) {
+  .menuC:hover {
+    background: #ffffff33;
+  }
 }
 
 .inputC {
@@ -176,6 +172,8 @@
 }
 
 .resultTitle {
+  --grow: 1;
+  --shrink: 1;
   border: none;
   background: transparent;
   font: inherit;
@@ -183,9 +181,16 @@
   cursor: pointer;
 }
 
-.result a:hover,
-.resultTitle:hover {
-  background: #ffffff1a;
+@media (hover: hover) {
+  .result a:hover,
+  .resultTitle:hover {
+    background: #ffffff1a;
+  }
+}
+
+.result a:active,
+.resultTitle:active {
+  background: #ffffff40;
 }
 
 .btnC {
@@ -195,6 +200,8 @@
 }
 
 .btnC button {
+  --grow: 1.2;
+  --shrink: 0.85;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -210,9 +217,10 @@
     transform 0.2s ease;
 }
 
-.btnC button:hover {
-  transform: scale(1.1);
-  background: #ffffff1a;
+@media (hover: hover) {
+  .btnC button:hover {
+    background: #ffffff1a;
+  }
 }
 
 .resultBookmark.active {

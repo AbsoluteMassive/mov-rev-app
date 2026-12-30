@@ -33,9 +33,12 @@ const Navbar = ({
     const handleEscape = (e) => {
       // An open dialog handles its own Escape
       if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      if (open) menuButtonRef.current.focus();
+      // The focused result is about to disappear
+      else if (document.activeElement.closest(".resultC"))
+        document.getElementById("search").focus();
       setShowSearch(false);
       setOpen(false);
-      if (open) menuButtonRef.current.focus();
     };
 
     document.addEventListener("keydown", handleEscape);
@@ -201,7 +204,7 @@ const Navbar = ({
           type="button"
           ref={menuButtonRef}
           aria-expanded={open}
-          className={open ? "menuC x" : "menuC y"}
+          className="menuC"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={handleMenuToggle}
         >
