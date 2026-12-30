@@ -5,10 +5,6 @@
   font-family: "Montserrat";
   src: url("./assets/fonts/Montserrat-VariableFont_wght.woff2") format("woff2");
   font-weight: 100 900;
-  font-style: normal;
-}
-html {
-  scroll-behavior: auto;
 }
 body {
   margin: 0;
@@ -16,7 +12,6 @@ body {
   user-select: none;
   color: #fff;
   font-family: "Montserrat", sans-serif;
-  background: #070707;
   background: linear-gradient(307deg, #070707, #040329, #9b2300);
 }
 #root {
@@ -24,8 +19,6 @@ body {
   display: flex;
   flex-direction: column;
 }
-/* Buttons grow on hover and shrink when pressed.
-   Small icon buttons set a stronger --grow and --shrink. */
 button {
   transition: transform 150ms ease-out;
 }
@@ -37,7 +30,6 @@ button {
 button:active:not(:disabled) {
   transform: scale(var(--shrink, 0.97));
 }
-/* Keeps the full click area while shrunk, so edge clicks still count */
 button:active:not(:disabled)::after,
 .linkCs a:active::after,
 .flc a:active::after {
@@ -45,8 +37,6 @@ button:active:not(:disabled)::after,
   position: absolute;
   inset: -21%;
 }
-/* Popups fade in from just under full size. "scale" is its own property,
-   so it does not overwrite a transform used for positioning. */
 @keyframes enter {
   from {
     opacity: 0;

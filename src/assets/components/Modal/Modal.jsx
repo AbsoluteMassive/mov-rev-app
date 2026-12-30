@@ -5,11 +5,8 @@ import "./Modal.css";
 
 const Modal = ({ className = "", label, onClose, children }) => {
   const dialogRef = useRef(null);
-  // Dragging a text selection out of the dialog must not close it
   const pressedBackdrop = useRef(false);
 
-  // Layout effect: close() must run before React removes the dialog,
-  // or the browser cannot return focus to the button that opened it.
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     dialog.showModal();
@@ -22,7 +19,6 @@ const Modal = ({ className = "", label, onClose, children }) => {
       ref={dialogRef}
       aria-label={label}
       onClose={(e) => {
-        // StrictMode reopens the dialog before its first close event arrives
         if (!e.currentTarget.open) onClose();
       }}
       onPointerDown={(e) => {

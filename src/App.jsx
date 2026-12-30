@@ -13,13 +13,10 @@ const DEFAULT_OPTIONS = {
   bookmark: true,
   watched: true,
   review: true,
-  overview: true,
   rating: true,
   year: true,
 };
 
-// Reads JSON from localStorage; clean() must return a usable value for any
-// input. If that changed the saved data, the original is kept as a backup.
 function loadSaved(key, clean) {
   const saved = localStorage.getItem(key);
   if (saved === null) return clean();
@@ -161,7 +158,6 @@ function App() {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedMovie, setSelectedMovie] = useState(null);
 
-  // A movie can be in several sections; search links to its first card.
   const getCardId = (movieId) => {
     if (fetching) return null;
     const section = [

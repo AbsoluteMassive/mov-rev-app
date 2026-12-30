@@ -47,9 +47,6 @@ const Movies = ({
       case "title":
         comparison = a.title.localeCompare(b.title);
         break;
-
-      default:
-        break;
     }
 
     return sortOrder === "asc" ? comparison : -comparison;

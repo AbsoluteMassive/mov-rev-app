@@ -12,12 +12,11 @@ const CardView = ({ show, setShow, handleShowChange }) => {
     }));
   };
 
-  const allOthers = show.overview && show.rating && show.year;
+  const allOthers = show.rating && show.year;
 
   const handleAllOthers = () => {
     setShow((prev) => ({
       ...prev,
-      overview: !allOthers,
       rating: !allOthers,
       year: !allOthers,
     }));
@@ -74,15 +73,6 @@ const CardView = ({ show, setShow, handleShowChange }) => {
         </label>
 
         <div className="optionGrid">
-          <label className="option">
-            Overview
-            <input
-              type="checkbox"
-              checked={show.overview}
-              onChange={() => handleShowChange("overview")}
-            />
-          </label>
-
           <label className="option">
             Rating
             <input

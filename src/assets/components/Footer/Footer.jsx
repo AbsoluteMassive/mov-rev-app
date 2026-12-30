@@ -15,7 +15,7 @@ const Footer = ({ children }) => {
             alt="TMDB logo"
             className="tmdbLogo"
           />
-        </a>{" "}
+        </a>
       </div>
       <div>
         <p>© 2026 All rights reserved.</p>

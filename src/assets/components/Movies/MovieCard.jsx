@@ -30,9 +30,6 @@ const MovieCard = ({
   const watchedMovie = watched.some((savedMovie) => savedMovie.id === movie.id);
 
   const [showReview, setShowReview] = useState(false);
-  // null = not editing, so the card shows the shared saved review.
-  // base is the review it started from: if another copy of this card saves
-  // a newer one, the old draft no longer applies.
   const [draft, setDraft] = useState(null);
   const [posterFailed, setPosterFailed] = useState(false);
 
@@ -68,16 +65,25 @@ const MovieCard = ({
   return (
     <div className="container" id={cardId}>
       <div className="imageC">
-        <img
-          loading="lazy"
-          src={
-            movie.poster_path && !posterFailed
-              ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-              : noPoster
-          }
-          alt={movie.title}
-          onError={() => setPosterFailed(true)}
-        />
+        <button
+          className="posterButton"
+          type="button"
+          tabIndex={-1}
+          aria-label={`More info about ${movie.title}`}
+          aria-haspopup="dialog"
+          onClick={() => openDetails(movie)}
+        >
+          <img
+            loading="lazy"
+            src={
+              movie.poster_path && !posterFailed
+                ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+                : noPoster
+            }
+            alt=""
+            onError={() => setPosterFailed(true)}
+          />
+        </button>
 
         <div className="buttons">
           {show.bookmark && (
@@ -134,17 +140,6 @@ const MovieCard = ({
               <FontAwesomeIcon icon={faStar} className="star" />
             </span>
             <span>{movie.vote_average.toFixed(1)}</span>
-          </div>
-        )}
-
-        {show.overview && (
-          <div className="card-overview">
-            {!movie.overview
-              ? "No overview available for this movie."
-              : (movie.overview.length > 180
-                  ? movie.overview.slice(0, 180) + "..."
-                  : movie.overview) +
-                "\n\nClick title for more."}
           </div>
         )}
       </div>

@@ -11,9 +11,6 @@
   gap: 16px;
 }
 .flc a {
-  border: 2px solid #fff;
-}
-.flc a {
   white-space: nowrap;
   text-decoration: none;
   border: 2px solid #fff;
@@ -27,7 +24,6 @@
 
 @media (hover: hover) {
   .flc a:hover {
-    border-color: #fff;
     background: #fff;
     color: #2019d7;
     transform: scale(1.05);
@@ -41,7 +37,6 @@
 .fC p {
   margin: 0;
   font-size: 16px;
-  color: #fff;
 }
 .fC .tmdbNotice {
   margin-top: 4px;
@@ -51,8 +46,6 @@
 .tmdbLogo {
   display: block;
   width: 100px;
-  height: auto;
-  object-fit: contain;
 }
 .credits {
   display: flex;
@@ -71,9 +64,6 @@
   .flc {
     gap: 0.5rem;
     flex-direction: column;
-  }
-  .flc a {
-    height: fit-content;
   }
 }
 

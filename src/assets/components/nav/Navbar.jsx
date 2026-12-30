@@ -31,10 +31,8 @@ const Navbar = ({
     if (!open && !showSearch) return;
 
     const handleEscape = (e) => {
-      // An open dialog handles its own Escape
       if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
       if (open) menuButtonRef.current.focus();
-      // The focused result is about to disappear
       else if (document.activeElement.closest(".resultC"))
         document.getElementById("search").focus();
       setShowSearch(false);
@@ -157,11 +155,7 @@ const Navbar = ({
                             onClick={() => handleBookmark(movie)}
                           >
                             <FontAwesomeIcon
-                              className={
-                                bookmarked
-                                  ? "resultBookmark active"
-                                  : "resultBookmark"
-                              }
+                              className={bookmarked ? "active" : ""}
                               icon={faBookmark}
                             />
                           </button>
@@ -178,11 +172,7 @@ const Navbar = ({
                             onClick={() => handleWatched(movie)}
                           >
                             <FontAwesomeIcon
-                              className={
-                                watchedMovie
-                                  ? "resultWatched active2"
-                                  : "resultWatched"
-                              }
+                              className={watchedMovie ? "active2" : ""}
                               icon={faEye}
                             />
                           </button>
