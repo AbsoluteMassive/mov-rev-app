@@ -22,6 +22,8 @@ const MovieCard = ({
   handleDeleteReview,
   myRating,
   handleRate,
+  draft,
+  setDraft,
   openDetails,
   show,
 }) => {
@@ -30,7 +32,6 @@ const MovieCard = ({
   const watchedMovie = watched.some((savedMovie) => savedMovie.id === movie.id);
 
   const [showReview, setShowReview] = useState(false);
-  const [draft, setDraft] = useState(null);
   const [posterFailed, setPosterFailed] = useState(false);
 
   const hasReview = review !== "";
@@ -41,14 +42,14 @@ const MovieCard = ({
 
   const handleReviewButton = () => {
     if (!isEditing) {
-      setDraft({ base: review, text: review });
+      setDraft(movie.id, { base: review, text: review });
       return;
     }
 
     if (!reviewText) return;
 
     handleSaveReview(movie.id, reviewText);
-    setDraft(null);
+    setDraft(movie.id, null);
   };
 
   const handleDeleteButton = () => {
@@ -59,7 +60,7 @@ const MovieCard = ({
     if (!confirmed) return;
 
     handleDeleteReview(movie.id);
-    setDraft(null);
+    setDraft(movie.id, null);
   };
 
   return (
@@ -189,7 +190,9 @@ const MovieCard = ({
 
           <textarea
             value={myReview}
-            onChange={(e) => setDraft({ base: review, text: e.target.value })}
+            onChange={(e) =>
+              setDraft(movie.id, { base: review, text: e.target.value })
+            }
             placeholder="Write your review..."
             disabled={!isEditing}
           />

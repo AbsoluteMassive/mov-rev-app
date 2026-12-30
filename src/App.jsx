@@ -92,6 +92,9 @@ function App() {
   };
   const [reviews, setReviews] = useState(() => loadByPrefix(REVIEW_PREFIX));
   const [ratings, setRatings] = useState(() => loadByPrefix(RATING_PREFIX));
+  const [drafts, setDrafts] = useState({});
+  const setDraft = (movieId, draft) =>
+    setDrafts((prev) => ({ ...prev, [movieId]: draft }));
   const handleRate = (movieId, rating) => {
     if (rating) localStorage.setItem(RATING_PREFIX + movieId, rating);
     else localStorage.removeItem(RATING_PREFIX + movieId);
@@ -155,6 +158,8 @@ function App() {
     handleDeleteReview,
     ratings,
     handleRate,
+    drafts,
+    setDraft,
     openDetails: setSelectedMovie,
     show,
   };

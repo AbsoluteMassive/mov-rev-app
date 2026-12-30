@@ -18,6 +18,7 @@ const Movies = ({
   defaultSortOrder = "desc",
   reviews,
   ratings,
+  drafts,
   ...cardProps
 }) => {
   const [sortOrder, setSortOrder] = useState(defaultSortOrder);
@@ -120,6 +121,7 @@ const Movies = ({
               movie={movie}
               review={reviews[movie.id]}
               myRating={Number(ratings[movie.id]) || 0}
+              draft={drafts[movie.id]}
               {...cardProps}
             />
           ))}
