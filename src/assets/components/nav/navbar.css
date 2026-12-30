@@ -161,7 +161,8 @@
   border-bottom: 1px solid #ffffff33;
 }
 
-.result a {
+.result a,
+.resultTitle {
   display: block;
   flex: 1;
   min-width: 0;
@@ -174,7 +175,16 @@
   transition: background-color 0.3s ease;
 }
 
-.result a:hover {
+.resultTitle {
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.result a:hover,
+.resultTitle:hover {
   background: #ffffff1a;
 }
 

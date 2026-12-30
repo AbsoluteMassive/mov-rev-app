@@ -1,0 +1,61 @@
+.detailsHead {
+  padding: 0 35px 12px 0;
+  border-bottom: 1px solid #ffffff1a;
+}
+
+.detailsHead h2,
+.modalBody h3,
+.modalBody p {
+  margin: 0;
+}
+
+.detailsHead p {
+  margin-top: 4px;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.detailsOverview {
+  user-select: text;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.trailer {
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 10px;
+  background: #000;
+}
+
+.castGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.castGrid li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.castGrid img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #1a1a2e;
+}
+
+.castGrid span {
+  font-size: 12px;
+  opacity: 0.7;
+}

@@ -23,6 +23,9 @@ const Movies = ({
   reviews,
   handleSaveReview,
   handleDeleteReview,
+  ratings,
+  handleRate,
+  openDetails,
   show,
 }) => {
   const [sortOrder, setSortOrder] = useState(defaultSortOrder);
@@ -133,6 +136,9 @@ const Movies = ({
               review={reviews[movie.id]}
               handleSaveReview={handleSaveReview}
               handleDeleteReview={handleDeleteReview}
+              myRating={Number(ratings[movie.id]) || 0}
+              handleRate={handleRate}
+              openDetails={openDetails}
               show={show}
             />
           ))}

@@ -4,9 +4,63 @@ import Navbar from "./assets/components/nav/Navbar";
 import Movies from "./assets/components/Movies/Movies";
 import { useState, useEffect } from "react";
 import CardView from "./assets/components/CardView/CardView";
+import MovieDetails from "./assets/components/MovieDetails/MovieDetails";
 import { fetchMovies } from "./tmdb";
 
 const REVIEW_PREFIX = "movie-review-";
+const RATING_PREFIX = "movie-rating-";
+const DEFAULT_OPTIONS = {
+  bookmark: true,
+  watched: true,
+  review: true,
+  overview: true,
+  rating: true,
+  year: true,
+};
+
+// Reads JSON from localStorage; clean() must return a usable value for any
+// input. If that changed the saved data, the original is kept as a backup.
+function loadSaved(key, clean) {
+  const saved = localStorage.getItem(key);
+  if (saved === null) return clean();
+
+  let value;
+  try {
+    value = JSON.parse(saved);
+  } catch (err) {
+    console.error(`Saved "${key}" is damaged`, err);
+  }
+  const cleaned = clean(value);
+  if (JSON.stringify(cleaned) !== saved) {
+    localStorage.setItem(`${key}-backup`, saved);
+  }
+  return cleaned;
+}
+
+const isMovie = (movie) =>
+  Number.isInteger(movie?.id) &&
+  typeof movie.title === "string" &&
+  typeof movie.vote_average === "number" &&
+  typeof (movie.release_date ?? "") === "string" &&
+  typeof (movie.overview ?? "") === "string";
+
+const cleanMovies = (value) =>
+  Array.isArray(value) ? value.filter(isMovie) : [];
+
+const cleanOptions = (value) =>
+  Object.fromEntries(
+    Object.entries(DEFAULT_OPTIONS).map(([option, fallback]) => [
+      option,
+      typeof value?.[option] === "boolean" ? value[option] : fallback,
+    ]),
+  );
+
+const loadByPrefix = (prefix) =>
+  Object.fromEntries(
+    Object.entries(localStorage)
+      .filter(([key]) => key.startsWith(prefix))
+      .map(([key, value]) => [key.slice(prefix.length), value]),
+  );
 
 function App() {
   const [movieSearch, setMovieSearch] = useState("");
@@ -42,10 +96,9 @@ function App() {
     }
   }
 
-  const [watchlist, setWatchlist] = useState(() => {
-    const savedWatchlist = localStorage.getItem("watchlist");
-    return savedWatchlist ? JSON.parse(savedWatchlist) : [];
-  });
+  const [watchlist, setWatchlist] = useState(() =>
+    loadSaved("watchlist", cleanMovies),
+  );
   useEffect(() => {
     localStorage.setItem("watchlist", JSON.stringify(watchlist));
   }, [watchlist]);
@@ -61,10 +114,9 @@ function App() {
       prev.filter((savedMovie) => savedMovie.id !== movie.id),
     );
   };
-  const [watched, setWatched] = useState(() => {
-    const savedWatched = localStorage.getItem("watched");
-    return savedWatched ? JSON.parse(savedWatched) : [];
-  });
+  const [watched, setWatched] = useState(() =>
+    loadSaved("watched", cleanMovies),
+  );
   useEffect(() => {
     localStorage.setItem("watched", JSON.stringify(watched));
   }, [watched]);
@@ -80,13 +132,13 @@ function App() {
       prev.filter((savedMovie) => savedMovie.id !== movie.id),
     );
   };
-  const [reviews, setReviews] = useState(() =>
-    Object.fromEntries(
-      Object.entries(localStorage)
-        .filter(([key]) => key.startsWith(REVIEW_PREFIX))
-        .map(([key, text]) => [key.slice(REVIEW_PREFIX.length), text]),
-    ),
-  );
+  const [reviews, setReviews] = useState(() => loadByPrefix(REVIEW_PREFIX));
+  const [ratings, setRatings] = useState(() => loadByPrefix(RATING_PREFIX));
+  const handleRate = (movieId, rating) => {
+    if (rating) localStorage.setItem(RATING_PREFIX + movieId, rating);
+    else localStorage.removeItem(RATING_PREFIX + movieId);
+    setRatings((prev) => ({ ...prev, [movieId]: rating }));
+  };
   const handleSaveReview = (movieId, text) => {
     localStorage.setItem(REVIEW_PREFIX + movieId, text);
     setReviews((prev) => ({ ...prev, [movieId]: text }));
@@ -94,20 +146,9 @@ function App() {
   const handleDeleteReview = (movieId) => {
     localStorage.removeItem(REVIEW_PREFIX + movieId);
     setReviews((prev) => ({ ...prev, [movieId]: undefined }));
+    handleRate(movieId, 0);
   };
-  const [show, setShow] = useState(() => {
-    const savedOptions = localStorage.getItem("options");
-    return savedOptions
-      ? JSON.parse(savedOptions)
-      : {
-          bookmark: true,
-          watched: true,
-          review: true,
-          overview: true,
-          rating: true,
-          year: true,
-        };
-  });
+  const [show, setShow] = useState(() => loadSaved("options", cleanOptions));
   useEffect(() => {
     localStorage.setItem("options", JSON.stringify(show));
   }, [show]);
@@ -118,6 +159,7 @@ function App() {
     }));
   };
   const [showSearch, setShowSearch] = useState(false);
+  const [selectedMovie, setSelectedMovie] = useState(null);
 
   // A movie can be in several sections; search links to its first card.
   const getCardId = (movieId) => {
@@ -139,6 +181,7 @@ function App() {
         movieSearch={movieSearch}
         setMovieSearch={setMovieSearch}
         getCardId={getCardId}
+        openDetails={setSelectedMovie}
         watchlist={watchlist}
         handleBookmark={handleBookmark}
         watched={watched}
@@ -180,6 +223,9 @@ function App() {
               reviews={reviews}
               handleSaveReview={handleSaveReview}
               handleDeleteReview={handleDeleteReview}
+              ratings={ratings}
+              handleRate={handleRate}
+              openDetails={setSelectedMovie}
               show={show}
             />
             <Movies
@@ -193,6 +239,9 @@ function App() {
               reviews={reviews}
               handleSaveReview={handleSaveReview}
               handleDeleteReview={handleDeleteReview}
+              ratings={ratings}
+              handleRate={handleRate}
+              openDetails={setSelectedMovie}
               show={show}
             />
             <Movies
@@ -206,6 +255,9 @@ function App() {
               reviews={reviews}
               handleSaveReview={handleSaveReview}
               handleDeleteReview={handleDeleteReview}
+              ratings={ratings}
+              handleRate={handleRate}
+              openDetails={setSelectedMovie}
               show={show}
             />
           </>
@@ -226,6 +278,9 @@ function App() {
               reviews={reviews}
               handleSaveReview={handleSaveReview}
               handleDeleteReview={handleDeleteReview}
+              ratings={ratings}
+              handleRate={handleRate}
+              openDetails={setSelectedMovie}
               show={show}
             />
             <Movies
@@ -244,6 +299,9 @@ function App() {
               reviews={reviews}
               handleSaveReview={handleSaveReview}
               handleDeleteReview={handleDeleteReview}
+              ratings={ratings}
+              handleRate={handleRate}
+              openDetails={setSelectedMovie}
               show={show}
             />
             <CardView
@@ -254,6 +312,12 @@ function App() {
           </>
         )}
       </main>
+      {selectedMovie && (
+        <MovieDetails
+          movie={selectedMovie}
+          onClose={() => setSelectedMovie(null)}
+        />
+      )}
       <Footer>
         <a href="#Popular">Popular</a>
         <a href="#Top_Rated">Top Rated</a>

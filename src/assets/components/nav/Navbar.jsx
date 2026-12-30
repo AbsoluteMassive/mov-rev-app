@@ -4,9 +4,8 @@ import {
   faXmark,
   faBookmark,
   faEye,
-  faArrowUpRightFromSquare,
 } from "@fortawesome/free-solid-svg-icons";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { searchMovies } from "../../../tmdb";
 import "../nav/navbar.css";
 
@@ -16,6 +15,7 @@ const Navbar = ({
   movieSearch,
   setMovieSearch,
   getCardId,
+  openDetails,
   watchlist,
   handleBookmark,
   watched,
@@ -25,6 +25,25 @@ const Navbar = ({
   setShowSearch,
 }) => {
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!open && !showSearch) return;
+
+    const handleEscape = (e) => {
+      // An open dialog handles its own Escape
+      if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      setShowSearch(false);
+      setOpen(false);
+      if (open) menuButtonRef.current.focus();
+    };
+
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open, showSearch, setShowSearch]);
 
   const handleMenuToggle = () => {
     setOpen((prev) => !prev);
@@ -114,19 +133,14 @@ const Navbar = ({
                         {label}
                       </a>
                     ) : (
-                      <a
-                        href={`https://www.themoviedb.org/movie/${movie.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${label} (opens TMDB in a new tab)`}
-                        onClick={handleResultsClick}
+                      <button
+                        className="resultTitle"
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={() => openDetails(movie)}
                       >
-                        {label}{" "}
-                        <FontAwesomeIcon
-                          icon={faArrowUpRightFromSquare}
-                          size="xs"
-                        />
-                      </a>
+                        {label}
+                      </button>
                     )}
 
                     {(show.bookmark || show.watched) && (
@@ -185,6 +199,8 @@ const Navbar = ({
       <div className="menuCs">
         <button
           type="button"
+          ref={menuButtonRef}
+          aria-expanded={open}
           className={open ? "menuC x" : "menuC y"}
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={handleMenuToggle}

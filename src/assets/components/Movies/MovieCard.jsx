@@ -5,9 +5,10 @@ import {
   faBookmark,
   faEye,
   faPen,
-  faXmark,
+  faCircleInfo,
 } from "@fortawesome/free-solid-svg-icons";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
+import Modal from "../Modal/Modal";
 import noPoster from "../../images/no-poster.svg";
 
 const MovieCard = ({
@@ -20,6 +21,9 @@ const MovieCard = ({
   review = "",
   handleSaveReview,
   handleDeleteReview,
+  myRating,
+  handleRate,
+  openDetails,
   show,
 }) => {
   const bookmarked = watchlist.some((savedMovie) => savedMovie.id === movie.id);
@@ -27,11 +31,11 @@ const MovieCard = ({
   const watchedMovie = watched.some((savedMovie) => savedMovie.id === movie.id);
 
   const [showReview, setShowReview] = useState(false);
+  const [showOverview, setShowOverview] = useState(false);
   // null = not editing, so the card shows the shared saved review
   const [draft, setDraft] = useState(null);
   const [posterFailed, setPosterFailed] = useState(false);
 
-  const cardRef = useRef(null);
   const hasReview = review !== "";
   const isEditing = !hasReview || draft !== null;
   const myReview = draft ?? review;
@@ -50,10 +54,8 @@ const MovieCard = ({
   };
 
   const handleDeleteButton = () => {
-    if (!hasReview) return;
-
     const confirmed = window.confirm(
-      `Are you sure you want to delete your review for "${movie.title}"?`,
+      `Are you sure you want to delete your review and rating for "${movie.title}"?`,
     );
 
     if (!confirmed) return;
@@ -62,24 +64,8 @@ const MovieCard = ({
     setDraft(null);
   };
 
-  useEffect(() => {
-    if (!showReview) return;
-
-    const handleOutsideClick = (e) => {
-      if (!cardRef.current?.contains(e.target)) {
-        setShowReview(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", handleOutsideClick);
-
-    return () => {
-      document.removeEventListener("pointerdown", handleOutsideClick);
-    };
-  }, [showReview]);
-
   return (
-    <div className="container" id={cardId} ref={cardRef}>
+    <div className="container" id={cardId}>
       <div className="imageC">
         <img
           loading="lazy"
@@ -129,14 +115,26 @@ const MovieCard = ({
             <button
               className="reviewButton"
               type="button"
-              aria-label={showReview ? "Close review" : "Write a review"}
-              aria-expanded={showReview}
-              onClick={() => setShowReview((prev) => !prev)}
+              aria-label="Write a review"
+              aria-haspopup="dialog"
+              onClick={() => setShowReview(true)}
             >
               <FontAwesomeIcon
-                className={hasReview ? "pen active2" : "pen"}
+                className={hasReview || myRating ? "pen active2" : "pen"}
                 icon={faPen}
               />
+            </button>
+          )}
+
+          {show.overview && (
+            <button
+              className="infoButton"
+              type="button"
+              aria-label="Overview"
+              aria-expanded={showOverview}
+              onClick={() => setShowOverview((prev) => !prev)}
+            >
+              <FontAwesomeIcon className="info" icon={faCircleInfo} />
             </button>
           )}
         </div>
@@ -151,7 +149,9 @@ const MovieCard = ({
         )}
 
         {show.overview && (
-          <div className="card-overview">
+          <div
+            className={showOverview ? "card-overview open" : "card-overview"}
+          >
             {!movie.overview
               ? "No overview available for this movie."
               : (movie.overview.length > 250
@@ -163,13 +163,15 @@ const MovieCard = ({
       </div>
 
       <div className="card-info">
-        <a
-          href={`https://www.themoviedb.org/movie/${movie.id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <h2>{movie.title.replace(":", "\n")}</h2>
-        </a>
+        <h2>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => openDetails(movie)}
+          >
+            {movie.title.replace(":", "\n")}
+          </button>
+        </h2>
 
         {show.year && movie.release_date && (
           <span>{movie.release_date.slice(0, 4)}</span>
@@ -177,17 +179,31 @@ const MovieCard = ({
       </div>
 
       {showReview && show.review && (
-        <div className="reviewPanel">
-          <button
-            className="closeReview"
-            type="button"
-            aria-label="Close review"
-            onClick={() => setShowReview(false)}
-          >
-            <FontAwesomeIcon icon={faXmark} />
-          </button>
+        <Modal
+          className="reviewPanel"
+          label={`My review for ${movie.title}`}
+          onClose={() => setShowReview(false)}
+        >
+          <div className="reviewHead">
+            <h2>My review for {movie.title.replace(":", "\n")}</h2>
 
-          <h2>My review for {movie.title.replace(":", "\n")}</h2>
+            <div className="stars" role="group" aria-label="My rating">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button
+                  key={value}
+                  className={value <= myRating ? "on" : ""}
+                  type="button"
+                  aria-label={`Rate ${value} out of 5`}
+                  aria-pressed={value === myRating}
+                  onClick={() =>
+                    handleRate(movie.id, value === myRating ? 0 : value)
+                  }
+                >
+                  <FontAwesomeIcon icon={faStar} />
+                </button>
+              ))}
+            </div>
+          </div>
 
           <textarea
             value={myReview}
@@ -214,12 +230,12 @@ const MovieCard = ({
               className="right"
               type="button"
               onClick={handleDeleteButton}
-              disabled={!hasReview}
+              disabled={!hasReview && !myRating}
             >
               Delete
             </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
