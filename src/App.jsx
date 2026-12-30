@@ -26,30 +26,8 @@ function App() {
     upcoming: [],
   });
   useEffect(() => {
-    getMovies();
-  }, []);
-  useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-  async function getMovies() {
-    setFetching(true);
-    setError(false);
-
-    try {
-      const [popular, top_rated, upcoming] = await Promise.all([
-        fetchMovies("/movie/popular"),
-        fetchMovies("/movie/top_rated"),
-        fetchMovies("/movie/upcoming"),
-      ]);
-      setMovies({ popular, top_rated, upcoming });
-      setFetching(false);
-    } catch (err) {
-      console.error(err);
-      setFetching(false);
-      setError(true);
-    }
-  }
-
   const [watchlist, setWatchlist] = useState(() =>
     loadSaved("watchlist", cleanMovies),
   );
@@ -74,6 +52,32 @@ function App() {
   useEffect(() => {
     localStorage.setItem("watched", JSON.stringify(watched));
   }, [watched]);
+  useEffect(() => {
+    getMovies();
+  }, []);
+  async function getMovies() {
+    setFetching(true);
+    setError(false);
+
+    try {
+      const [popular, top_rated, upcoming] = await Promise.all([
+        fetchMovies("/movie/popular"),
+        fetchMovies("/movie/top_rated"),
+        fetchMovies("/movie/upcoming"),
+      ]);
+      setMovies({ popular, top_rated, upcoming });
+      const fresh = [...popular, ...top_rated, ...upcoming];
+      const refresh = (prev) =>
+        prev.map((saved) => fresh.find(({ id }) => id === saved.id) ?? saved);
+      setWatchlist(refresh);
+      setWatched(refresh);
+      setFetching(false);
+    } catch (err) {
+      console.error(err);
+      setFetching(false);
+      setError(true);
+    }
+  }
   const handleWatched = (movie) => {
     setWatched((prev) => {
       const watched = prev.some((savedMovie) => savedMovie.id === movie.id);
@@ -102,6 +106,20 @@ function App() {
     setReviews((prev) => ({ ...prev, [movieId]: undefined }));
     handleRate(movieId, 0);
   };
+  useEffect(() => {
+    const handleStorage = ({ key }) => {
+      if (key === null || key === "watchlist")
+        setWatchlist(loadSaved("watchlist", cleanMovies));
+      if (key === null || key === "watched")
+        setWatched(loadSaved("watched", cleanMovies));
+      if (key === null || key.startsWith(REVIEW_PREFIX))
+        setReviews(loadByPrefix(REVIEW_PREFIX));
+      if (key === null || key.startsWith(RATING_PREFIX))
+        setRatings(loadByPrefix(RATING_PREFIX));
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
   const [show, setShow] = useState(() => loadSaved("options", cleanOptions));
   useEffect(() => {
     localStorage.setItem("options", JSON.stringify(show));
@@ -232,6 +250,8 @@ function App() {
       {selectedMovie && (
         <MovieDetails
           movie={selectedMovie}
+          review={reviews[selectedMovie.id]}
+          myRating={Number(ratings[selectedMovie.id]) || 0}
           onClose={() => setSelectedMovie(null)}
         />
       )}

@@ -13,7 +13,7 @@ const findTrailer = (videos) => {
   );
 };
 
-const MovieDetails = ({ movie, onClose }) => {
+const MovieDetails = ({ movie, review, myRating, onClose }) => {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -57,6 +57,14 @@ const MovieDetails = ({ movie, onClose }) => {
       <p className="detailsOverview">
         {movie.overview || "No overview available for this movie."}
       </p>
+
+      {(review || myRating > 0) && (
+        <>
+          <h3>My review</h3>
+          {myRating > 0 && <p>{myRating} out of 5</p>}
+          {review && <p className="detailsOverview myReview">{review}</p>}
+        </>
+      )}
 
       {error ? (
         <div className="errorC">

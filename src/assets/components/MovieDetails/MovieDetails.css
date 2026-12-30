@@ -21,6 +21,11 @@
   line-height: 1.5;
 }
 
+.myReview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .trailer {
   flex-shrink: 0;
   width: 100%;
